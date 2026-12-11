@@ -1,0 +1,5 @@
+yt-dlp
+groq
+python-docx
+python-dotenv
+imageio-ffmpeg

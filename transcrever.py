@@ -6,6 +6,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+import truststore
+
+truststore.inject_into_ssl()
+
 import imageio_ffmpeg
 import yt_dlp
 from docx import Document
@@ -17,8 +21,9 @@ DURACAO_PARTE_SEG = 1800
 PASTA_SAIDA = Path("transcricoes")
 
 
-def baixar_audio(url: str, pasta: Path) -> tuple[Path, str]:
-    print("1/4 Baixando o áudio do YouTube...")
+def baixar_audio(url: str, pasta: Path, navegador: str | None,
+                 cookies: str | None) -> tuple[Path, str]:
+    print("1/4 Baixando o áudio do vídeo...")
     opcoes = {
         "format": "bestaudio/best",
         "outtmpl": str(pasta / "original.%(ext)s"),
@@ -26,6 +31,10 @@ def baixar_audio(url: str, pasta: Path) -> tuple[Path, str]:
         "quiet": True,
         "no_warnings": True,
     }
+    if navegador:
+        opcoes["cookiesfrombrowser"] = (navegador,)
+    if cookies:
+        opcoes["cookiefile"] = cookies
     with yt_dlp.YoutubeDL(opcoes) as ydl:
         info = ydl.extract_info(url, download=True)
         arquivo = Path(ydl.prepare_filename(info))
@@ -80,10 +89,14 @@ def salvar_documentos(titulo: str, url: str, texto: str) -> tuple[Path, Path]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Transcreve um vídeo do YouTube.")
-    parser.add_argument("url", help="Link do vídeo do YouTube")
+    parser = argparse.ArgumentParser(description="Transcreve um vídeo (YouTube, Instagram, TikTok...).")
+    parser.add_argument("url", help="Link do vídeo")
     parser.add_argument("--idioma", default=None,
                         help="Código do idioma (ex.: pt, en). Padrão: automático")
+    parser.add_argument("--navegador", default=None,
+                        help="Usa o login deste navegador (ex.: firefox)")
+    parser.add_argument("--cookies", default=None,
+                        help="Arquivo cookies.txt exportado do navegador")
     args = parser.parse_args()
 
     load_dotenv()
@@ -92,7 +105,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         pasta = Path(tmp)
-        original, titulo = baixar_audio(args.url, pasta)
+        original, titulo = baixar_audio(args.url, pasta, args.navegador, args.cookies)
         partes = converter_e_dividir(original, pasta)
         texto = transcrever(partes, args.idioma)
 

@@ -42,6 +42,13 @@ python transcrever.py "https://youtu.be/XXXXXXXXXXX" --idioma pt
 ```
 Os arquivos aparecem na pasta `transcricoes/`.
 
+### Instagram (e outros sites que pedem login)
+Funciona com Instagram, TikTok, X, Facebook e outros sites. O Instagram costuma bloquear downloads sem login, mesmo de vídeos públicos. Nesse caso, entre no Instagram pelo **Firefox** e rode:
+```powershell
+.venv\Scripts\python transcrever.py "https://www.instagram.com/reel/XXXX/" --navegador firefox
+```
+No Chrome e no Edge isso não funciona, porque eles criptografam os cookies. Para esses navegadores, instale a extensão **"Get cookies.txt LOCALLY"**, exporte os cookies do instagram.com e use `--cookies cookies.txt`. Não compartilhe esse arquivo com ninguém: ele dá acesso à sua conta.
+
 ## Problemas comuns
 - **Erro 429 (rate limit)**: o plano gratuito tem um limite de segundos de áudio por hora e por dia. Espere um pouco e rode de novo.
 - **Erro ao baixar o vídeo**: atualize o yt-dlp com `pip install -U yt-dlp` (o YouTube muda com frequência).
